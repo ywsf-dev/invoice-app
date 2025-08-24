@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Bills Calculator - حساب الفواتير</title>
+    <style>
+        body {
+            font-family: "Tahoma", sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f7fa;
+            color: #222;
+            position: relative;
+        }
+        body::after {
+            content: "Bills Calculator © يوسف شيخ عبدالله";
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0.1;
+            font-size: 16px;
+            color: #000;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        header {
+            background: #0a3d62;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background: #0a3d62;
+            color: white;
+        }
+        .date-row {
+            background-color: #e8f4fc;
+            font-weight: bold;
+        }
+        .date-row td {
+            padding: 15px;
+            font-size: 16px;
+        }
+        .date-title {
+            color: #0a3d62;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .date-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .date-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 90%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .date-input {
+            width: 150px;
+            display: inline-block;
+        }
+        .controls-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .controls-section {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #0a3d62;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        button:hover {
+            background: #3c6382;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .btn-add {
+            background: #27ae60;
+        }
+        .btn-add:hover {
+            background: #2ecc71;
+        }
+        .btn-save {
+            background: #2980b9;
+        }
+        .btn-save:hover {
+            background: #3498db;
+        }
+        .btn-date {
+            background: #8e44ad;
+        }
+        .btn-date:hover {
+            background: #9b59b6;
+        }
+        .btn-edit {
+            background: #f39c12;
+        }
+        .btn-edit:hover {
+            background: #f1c40f;
+        }
+        .btn-delete {
+            background: #e74c3c;
+        }
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        #total {
+            margin: 20px 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        /* نافذة الإعدادات */
+        #settings {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100%;
+            background: #f7f7f7;
+            border-left: 2px solid #ccc;
+            overflow-y: auto;
+            transition: right 0.4s ease;
+            padding: 15px;
+            z-index: 1000;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+        }
+        #settings.open {
+            right: 0;
+        }
+        #settings h3 {
+            margin-top: 20px;
+            color: #0a3d62;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .close-btn {
+            float: left;
+            cursor: pointer;
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        footer {
+            margin-top: 30px;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #555;
+            border-top: 1px solid #ccc;
+        }
+        .protection-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 10000;
+            display: none;
+        }
+        .email-link {
+            color: #0a3d62;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .email-link:hover {
+            text-decoration: underline;
+        }
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .invoice-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0a3d62;
+        }
+        .invoice-date {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 300px;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .controls-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .controls-section {
+                justify-content: center;
+            }
+            .date-title {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="protection-alert" id="copy-alert">
+        <h3>الحماية ضد النسخ</h3>
+        <p>هذا المحتوى محمي بحقوق الملكية لـ يوسف شيخ عبدالله</p>
+        <p>Bills Calculator © 2025</p>
+        <button onclick="document.getElementById('copy-alert').style.display='none'">موافق</button>
+    </div>
+
+    <div class="modal" id="dateModal">
+        <div class="modal-content">
+            <h3>إضافة تاريخ</h3>
+            <input type="date" id="customDate">
+            <div style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
+                <button onclick="addCustomDate()">إضافة</button>
+                <button onclick="document.getElementById('dateModal').style.display='none'" style="background: #e74c3c;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        Bills Calculator - حساب الفواتير
+        <span style="float:left; cursor:pointer;" onclick="toggleSettings()">☰</span>
+    </header>
+
+    <div class="container">
+        <div class="invoice-header">
+            <div class="invoice-title">فاتورة</div>
+            <div class="invoice-date" id="current-date">التاريخ: -/-/-</div>
+        </div>
+
+        <div class="controls-container">
+            <div class="controls-section">
+                <button onclick="addRow()" class="btn-add">➕ إضافة بند</button>
+            </div>
+            <div class="controls-section">
+                <button onclick="showDateModal()" class="btn-date">📅 إضافة تاريخ</button>
+                <button onclick="saveAsImage()" class="btn-save">📷 حفظ كصورة</button>
+                <button onclick="saveAsPDF()" class="btn-save">📄 حفظ كـ PDF</button>
+            </div>
+        </div>
+
+        <table id="invoice">
+            <thead>
+                <tr>
+                    <th id="col-desc">نوع.البضاعة</th>
+                    <th id="col-qty">الكمية</th>
+                    <th id="col-price">السعر</th>
+                    <th>الناتج</th>
+                    <th>الإجراء</th>
+                </tr>
+            </thead>
+            <tbody id="invoice-body"></tbody>
+        </table>
+
+        <div id="total">المجموع الكلي: 0</div>
+    </div>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settings">
+        <span class="close-btn" onclick="toggleSettings()">✖</span>
+        <h2>الإعدادات</h2>
+
+        <h3>1. الوضع العام</h3>
+        <button onclick="setTheme('light')">وضع فاتح</button>
+        <button onclick="setTheme('dark')">وضع مظلم</button>
+
+        <h3>2. الخلفية والألوان</h3>
+        <label>نوع الخلفية:</label>
+        <select id="bgType">
+            <option value="single">لون أحادي</option>
+            <option value="double">لون ثنائي</option>
+            <option value="triple">لون ثلاثي</option>
+        </select>
+        <br><br>
+        <input type="color" id="color1">
+        <input type="color" id="color2">
+        <input type="color" id="color3">
+        <br><br>
+        <label>الأسلوب:</label>
+        <select id="styleSelect">
+            <option>مموج</option>
+            <option>شبكي</option>
+            <option>دائري</option>
+            <option>مربعات</option>
+            <option>خطوط</option>
+            <option>تدرج عمودي</option>
+            <option>تدرج أفقي</option>
+            <option>بقع</option>
+            <option>مزيج عشوائي</option>
+        </select>
+        <button onclick="applyBackground()">تطبيق</button>
+
+        <h3>3. اللغة والأرقام</h3>
+        <label>لغة الكتابة:</label>
+        <select id="langSelect" onchange="applyLanguage()">
+            <option value="ar">عربي</option>
+            <option value="en">English</option>
+        </select>
+        <br><br>
+        <label>نوع الأرقام:</label>
+        <select id="numSelect" onchange="applyNumbers()">
+            <option value="ar">٠١٢٣٤٥٦٧٨٩</option>
+            <option value="en">0123456789</option>
+        </select>
+
+        <h3>4. الفواتير</h3>
+        <p>يمكنك إضافة أو حذف البنود، وحفظ الفاتورة كصورة أو PDF.</p>
+
+        <h3>5. حقوق الملكية</h3>
+        <p>التطبيق ملك لـ <b>يوسف شيخ عبدالله</b><br>
+        للتقييمات والتعليقات: <a href="mailto:ywsfshykhbdallh60@gmail.com" class="email-link">ywsfshykhbdallh60@gmail.com</a></p>
+        
+        <h3>6. معلومات الحماية</h3>
+        <p>هذا التطبيق محمي بتقنيات متعددة لمنع النسخ غير المصرح به.</p>
+    </div>
+
+    <footer>
+        Bills Calculator © 2025 - يوسف شيخ عبدالله
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // ========== الحماية الأساسية ==========
+        
+        // منع النقر الأيمن
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            document.getElementById('copy-alert').style.display = 'block';
+        });
+        
+        // الحماية ضد النسخ
+        document.addEventListener('copy', function(e) {
+            e.clipboardData.setData('text/plain', 
+                'هذا المحتوى محمي بحقوق الملكية لـ يوسف شيخ عبدالله - Bills Calculator © 2025\n' +
+                'للاستخدام القانوني، يرجى زيارة: https://github.com/yourusername/bills-calculator'
+            );
+            e.preventDefault();
+            document.getElementById('copy-alert').style.display = 'block';
+        });
+        
+        // الحماية ضد القص
+        document.addEventListener('cut', function(e) {
+            e.preventDefault();
+            document.getElementById('copy-alert').style.display = 'block';
+        });
+        
+        // الحماية ضد السحب
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG' || e.target.tagName === 'A') {
+                e.preventDefault();
+            }
+        });
+        
+        // منع فتح أدوات المطورين (بشكل أساسي)
+        document.addEventListener('keydown', function(e) {
+            // منع F12
+            if (e.key === 'F12') {
+                e.preventDefault();
+                document.getElementById('copy-alert').style.display = 'block';
+            }
+            
+            // منع Ctrl+Shift+I / Ctrl+Shift+C / Ctrl+U
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C')) {
+                e.preventDefault();
+                document.getElementById('copy-alert').style.display = 'block';
+            }
+            
+            if (e.ctrlKey && (e.key === 'u' || e.key === 'U')) {
+                e.preventDefault();
+                document.getElementById('copy-alert').style.display = 'block';
+            }
+        });
+        
+        // ========== الوظائف الأساسية للتطبيق ==========
+        
+        let tbody = document.querySelector("#invoice-body");
+        let totalDiv = document.getElementById("total");
+        let currentDateElement = document.getElementById("current-date");
+        let editingDateRow = null;
+
+        // عرض التاريخ الحالي
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateElement.textContent = `التاريخ: ${now.toLocaleDateString('ar-EG', options)}`;
+        }
+
+        // عرض نافذة إضافة تاريخ
+        function showDateModal() {
+            document.getElementById('dateModal').style.display = 'flex';
+            document.getElementById('customDate').valueAsDate = new Date();
+        }
+
+        // إضافة تاريخ مخصص
+        function addCustomDate() {
+            const dateInput = document.getElementById('customDate');
+            if (!dateInput.value) {
+                alert('يرجى اختيار تاريخ');
+                return;
+            }
+            
+            const selectedDate = new Date(dateInput.value);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = selectedDate.toLocaleDateString('ar-EG', options);
+            
+            addDateRow(dateString);
+            document.getElementById('dateModal').style.display = 'none';
+        }
+
+        // إضافة تاريخ تلقائي
+        function addAutoDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('ar-EG', options);
+            
+            addDateRow(dateString);
+        }
+
+        // إضافة صف التاريخ
+        function addDateRow(dateString) {
+            let row = document.createElement("tr");
+            row.className = "date-row";
+            row.innerHTML = `
+                <td colspan="5">
+                    <div class="date-title">
+                        <span>📅 ${dateString}</span>
+                        <div class="date-actions">
+                            <button class="btn-edit" onclick="editDate(this)">✏️ تعديل</button>
+                            <button class="btn-delete" onclick="deleteDate(this)">🗑️ حذف</button>
+                        </div>
+                    </div>
+                </td>
+            `;
+            
+            tbody.appendChild(row);
+        }
+
+        // تعديل التاريخ
+        function editDate(button) {
+            const row = button.closest('tr');
+            const dateSpan = row.querySelector('.date-title span');
+            const currentDateText = dateSpan.textContent.replace('📅 ', '');
+            
+            // تحويل النص إلى تاريخ
+            const dateParts = currentDateText.split(' ');
+            const day = parseInt(dateParts[0]);
+            const monthNames = {
+                'يناير': 0, 'فبراير': 1, 'مارس': 2, 'أبريل': 3,
+                'مايو': 4, 'يونيو': 5, 'يوليو': 6, 'أغسطس': 7,
+                'سبتمبر': 8, 'أكتوبر': 9, 'نوفمبر': 10, 'ديسمبر': 11
+            };
+            const month = monthNames[dateParts[1]];
+            const year = parseInt(dateParts[2]);
+            
+            const date = new Date(year, month, day);
+            const formattedDate = date.toISOString().split('T')[0];
+            
+            // استبدال النص بحقل إدخال
+            dateSpan.innerHTML = `
+                <input type="date" class="date-input" value="${formattedDate}">
+                <button onclick="saveDateChange(this)">💾 حفظ</button>
+                <button onclick="cancelDateEdit(this)" style="background: #e74c3c;">❌ إلغاء</button>
+            `;
+            
+            editingDateRow = row;
+        }
+
+        // حفظ التعديل على التاريخ
+        function saveDateChange(button) {
+            const row = button.closest('tr');
+            const dateInput = row.querySelector('input[type="date"]');
+            
+            if (!dateInput.value) {
+                alert('يرجى اختيار تاريخ');
+                return;
+            }
+            
+            const selectedDate = new Date(dateInput.value);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = selectedDate.toLocaleDateString('ar-EG', options);
+            
+            // استبدال حقل الإدخال بالنص
+            row.querySelector('.date-title span').innerHTML = `📅 ${dateString}`;
+            
+            editingDateRow = null;
+        }
+
+        // إلغاء تعديل التاريخ
+        function cancelDateEdit(button) {
+            const row = button.closest('tr');
+            const dateSpan = row.querySelector('.date-title span');
+            const currentDateText = dateSpan.textContent;
+            
+            // استبدال حقل الإدخال بالنص الأصلي
+            dateSpan.innerHTML = currentDateText;
+            
+            editingDateRow = null;
+        }
+
+        // حذف التاريخ
+        function deleteDate(button) {
+            const row = button.closest('tr');
+            if (confirm('هل أنت متأكد من حذف هذا التاريخ وجميع البنود تحته؟')) {
+                // حذف التاريخ والبنود تحته
+                let nextRow = row.nextElementSibling;
+                while (nextRow && !nextRow.classList.contains('date-row')) {
+                    const toRemove = nextRow;
+                    nextRow = nextRow.nextElementSibling;
+                    toRemove.remove();
+                }
+                row.remove();
+                updateTotal();
+            }
+        }
+
+        function addRow() {
+            let row = document.createElement("tr");
+            row.innerHTML = `
+                <td><input type="text" placeholder="الوصف"></td>
+                <td><input type="number" placeholder="0" oninput="updateTotal()"></td>
+                <td><input type="number" placeholder="0" oninput="updateTotal()"></td>
+                <td class="result">0</td>
+                <td><button onclick="this.parentElement.parentElement.remove();updateTotal()">🗑️</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        function updateTotal() {
+            let rows = tbody.querySelectorAll("tr");
+            let total = 0;
+            rows.forEach(r=>{
+                // تخطي صف التاريخ إذا وجد
+                if (r.cells.length === 5 && !r.classList.contains('date-row')) {
+                    let qty = parseFloat(r.children[1].children[0].value) || 0;
+                    let price = parseFloat(r.children[2].children[0].value) || 0;
+                    let res = qty * price;
+                    r.querySelector(".result").innerText = res;
+                    total += res;
+                }
+            });
+            totalDiv.innerText = "المجموع الكلي: " + total;
+        }
+
+        function saveAsImage(){
+            html2canvas(document.querySelector(".container")).then(canvas=>{
+                let link=document.createElement("a");
+                link.download="invoice.png";
+                link.href=canvas.toDataURL();
+                link.click();
+            });
+        }
+        
+        function saveAsPDF(){
+            html2canvas(document.querySelector(".container")).then(canvas=>{
+                const { jsPDF } = window.jspdf;
+                let pdf=new jsPDF();
+                let img=canvas.toDataURL("image/png");
+                pdf.addImage(img,'PNG',10,10,190,0);
+                pdf.save("invoice.pdf");
+            });
+        }
+
+        function toggleSettings(){
+            document.getElementById("settings").classList.toggle("open");
+        }
+
+        // الوضع العام
+        function setTheme(mode){
+            if(mode==='light'){
+                document.body.style.background="#f5f7fa";
+                document.body.style.color="#222";
+            } else {
+                document.body.style.background="#222";
+                document.body.style.color="#eee";
+            }
+        }
+
+        // تغيير الخلفية
+        function applyBackground(){
+            let type=document.getElementById("bgType").value;
+            let c1=document.getElementById("color1").value;
+            let c2=document.getElementById("color2").value;
+            let c3=document.getElementById("color3").value;
+            let style=document.getElementById("styleSelect").value;
+
+            if(type==='single'){
+                document.body.style.background=c1;
+            } else if(type==='double'){
+                document.body.style.background=`linear-gradient(45deg,${c1},${c2})`;
+            } else {
+                document.body.style.background=`linear-gradient(45deg,${c1},${c2},${c3})`;
+            }
+        }
+
+        // اللغة والأرقام (مبسط)
+        function applyLanguage(){
+            let lang=document.getElementById("langSelect").value;
+            if(lang==='ar'){ document.body.dir="rtl"; }
+            else { document.body.dir="ltr"; }
+        }
+        
+        function applyNumbers(){
+            // مجرد شكل - يمكن تطويرها لاحقاً
+            updateTotal();
+        }
+        
+        // إضافة بعض الصفوف عند التحميل
+        window.onload = function() {
+            updateCurrentDate();
+            addAutoDate(); // إضافة تاريخ تلقائي عند التحميل
+            addRow();
+            addRow();
+        };
+    </script>
+
+</body></html>
